@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Second Nature</title>
-    <meta name="description" content="Follow the water through a living island. Explore, try a plan, and return to the places you helped change." />
+    <meta name="description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
     <meta property="og:title" content="Second Nature" />
-    <meta property="og:description" content="Follow the water through a living island. Explore, try a plan, and return to the places you helped change." />
+    <meta property="og:description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="./og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Second Nature" />
-    <meta name="twitter:description" content="Follow the water through a living island. Explore, try a plan, and return to the places you helped change." />
+    <meta name="twitter:description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
     <meta name="twitter:image" content="./og.jpg" />
     <style>
       :root { color-scheme: dark; }
@@ -49,30 +49,13 @@
       /* A crossing the player started (a close-up, or back on foot) shows the game's paper from the first paint, not black. */
       try { if (/[?&]level=/.test(location.search) || (localStorage.getItem('sn:frontier') && sessionStorage.getItem('sn:where') !== 'freeplay')) document.documentElement.classList.add('sn-paper'); } catch (e) { /* storage refused: black, as before */ }
     </script>
-    <script type="module" crossorigin src="./assets/index-P_sZ0298.js"></script>
+    <script type="module" crossorigin src="./assets/index-Ct-SY7Vk.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/where-left-BdeTjxNi.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-C2fHcPIk.css">
   </head>
   <body>
-    <!--
-      THESIS: a storm-wrecked valley as a museum habitat model on a table you lean
-      over; it refuses the dashboard, the HUD and the top-down city grid.
-      OWN-WORLD: painted-plaster ground with visible brush grain, flocked wire trees,
-      a resin river with real refraction, tiny figures with felt-like matte finish;
-      palette of wet earth, slate water, bone plaster and one warm lamplight in
-      windows; type on the paper at the table's edge, a workhorse humanist sans for
-      OBSERVED, a restrained script or hand-set italic for HEARD.
-      STORY: the visitor understands that the table is alive, believes that it
-      remembers them, and types.
-      FIRST VIEWPORT: the whole table, brown river left to right, boarded lodge
-      upper right, village centre, a bus idling at the road; the intervention sheet
-      is a strip of paper along the bottom edge (desktop right edge); one line of
-      OBSERVED text; nothing else.
-      FORM: habitat diorama, first on the ranked list, seed key printed by
-      concept-seed.mjs when the surface roll is spent on the sheet's composition.
-      FINISH: ship when batched inspection (desktop + mobile) and the finish review
-      pass; report the disposition word at its scope; the documenter writes
-      DESIGN.md from the built world.
-    -->
     <canvas id="game"></canvas>
     <div id="ui"></div>
+    <div id="loading-screen" role="status" style="position:fixed;inset:0;display:grid;place-content:center;background:#103e39;color:#fff1c7;font:italic 28px Georgia">Second Nature</div>
   </body>
 </html>
