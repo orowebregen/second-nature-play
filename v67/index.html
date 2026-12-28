@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Second Nature</title>
+    <meta name="description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
+    <meta property="og:title" content="Second Nature" />
+    <meta property="og:description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Second Nature" />
+    <meta name="twitter:description" content="Bring the birds home. Grow cacao, light the night market and follow the water from the forest to the sea." />
+    <meta name="twitter:image" content="./og.jpg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 100%; height: 100%; overflow: hidden; background: #0a0a08;
+        /* Mobile browser chrome, in four lines. `overscroll-behavior` kills
+           pull-to-refresh, which otherwise reloads the game whenever a thumb
+           drags downward; the other three stop a long press from selecting
+           text, flashing a grey tap highlight, or opening a callout menu over
+           the game. */
+        overscroll-behavior: none;
+        -webkit-user-select: none; user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+      }
+      /* The canvas is sized by CSS and read back by Engine.resize(); never set
+         width/height attributes on it directly or DPR handling breaks.
+         `100dvh` before `100vh` matters on phones: `100vh` on iOS Safari means
+         the viewport WITHOUT the URL bar, so the bottom of the game sits under
+         browser chrome until the user scrolls — which they cannot, because the
+         page does not scroll. `dvh` tracks the visible height. */
+      html.sn-paper, html.sn-paper body { background: #f6f0dc; }
+      #game { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+      /* Safe-area padding keeps the sheet and cards clear of the notch and the
+         iOS home indicator. It needs `viewport-fit=cover` above to be non-zero. */
+      #ui {
+        position: fixed; inset: 0; pointer-events: none;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      }
+    </style>
+    <script>
+      /* A crossing the player started (a close-up, or back on foot) shows the game's paper from the first paint, not black. */
+      try { if (/[?&]level=/.test(location.search) || (localStorage.getItem('sn:frontier') && sessionStorage.getItem('sn:where') !== 'freeplay')) document.documentElement.classList.add('sn-paper'); } catch (e) { /* storage refused: black, as before */ }
+    </script>
+    <script type="module" crossorigin src="./assets/index-HThVwcp2.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/where-left-BdeTjxNi.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BBCpRVWp.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <div id="loading-screen" role="status" style="position:fixed;inset:0;display:grid;place-content:center;background:#103e39;color:#fff1c7;font:italic 28px Georgia">Second Nature</div>
+  </body>
+</html>
