@@ -44,6 +44,12 @@
         padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
                  env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
       }
+      #loading-screen {position:fixed;inset:0;display:grid;place-items:center;place-content:center;gap:15px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 18%,#17534c,#093532 55%,#08292c);color:#fff1c7;font:italic 30px Georgia,serif}
+      #loading-screen p {font:500 15px/1.4 system-ui;max-width:26ch;color:#b5efe0}
+      #loading-screen button {min-height:46px;padding:10px 25px;border-radius:24px;border:0;background:#ffd46d;color:#073a3a;box-shadow:0 4px #d78135;font:bold 17px system-ui;cursor:pointer}
+      #loading-screen [hidden]{display:none}
+      @media(prefers-reduced-motion:no-preference){#loading-screen svg{animation:float-boat 2s ease-in-out infinite alternate}}
+      @keyframes float-boat{from{transform:translateY(4px) rotate(-4deg)}to{transform:translateY(-4px) rotate(4deg)}}
     </style>
     <script>
       /* A crossing the player started (a close-up, or back on foot) shows the game's paper from the first paint, not black. */
@@ -56,6 +62,49 @@
   <body>
     <canvas id="game"></canvas>
     <div id="ui"></div>
-    <div id="loading-screen" role="status" style="position:fixed;inset:0;display:grid;place-content:center;background:#103e39;color:#fff1c7;font:italic 28px Georgia">Second Nature</div>
+    <div id="loading-screen">
+      <svg width="116" height="84" viewBox="0 0 116 84" aria-hidden="true">
+        <path d="M12 74q12 6 28 0t32 0t32 0" fill="none" stroke="#70dbc7" stroke-width="4" stroke-linecap="round"/>
+        <path d="M12 47l34 19h34l25-19-48 11z" fill="#ee7342"/>
+        <path d="M12 47l67 19H42zM60 14v37l34-8z" fill="#ffd467"/>
+        <path d="M55 6L21 44l34 8z" fill="#fff0cb"/>
+        <path d="M60 5v12l24-6z" fill="#ff8172"/>
+      </svg>
+      Second Nature
+      <p role="status">Loading the island…</p>
+      <button hidden type="button">Try again</button>
+    </div>
+    <script>
+      // Keep this independent of the module graph so a missing entry bundle
+      // cannot strand a player. Never restart a slow connection automatically.
+      (() => {
+        const cover = document.getElementById('loading-screen');
+        const retry = cover.querySelector('button');
+        const hint = cover.querySelector('p');
+        function offer(failed) {
+          if (!retry.isConnected || !retry.hidden) return;
+          hint.textContent = failed ? 'The game could not load. Check your connection and try again.' : 'Still loading. You can wait or try again.';
+          retry.hidden = false;
+        }
+        retry.onclick = () => {
+          if (location.protocol === 'file:') return location.reload();
+          const url = new URL(location.href);
+          url.searchParams.set('snRetry', Date.now());
+          location.replace(url.href);
+        };
+        addEventListener('error', e => {
+          if (e.target instanceof HTMLScriptElement && e.target.type === 'module') offer(true);
+        }, true);
+        addEventListener('vite:preloadError', () => offer(true));
+        setTimeout(() => offer(false), 7000);
+        try {
+          const url = new URL(location.href);
+          if (url.searchParams.has('snRetry')) {
+            url.searchParams.delete('snRetry');
+            history.replaceState(history.state, '', url.href);
+          }
+        } catch {}
+      })();
+    </script>
   </body>
 </html>
