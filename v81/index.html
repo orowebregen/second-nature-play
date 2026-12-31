@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Second Nature</title>
+    <meta name="description" content="Fly the Rain Road from Saltwind Beach to Cloud Gate. Grow cacao, bring six springs back to life and change a child’s future." />
+    <meta property="og:title" content="Second Nature" />
+    <meta property="og:description" content="Fly the Rain Road from Saltwind Beach to Cloud Gate. Grow cacao, bring six springs back to life and change a child’s future." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Second Nature" />
+    <meta name="twitter:description" content="Fly the Rain Road from Saltwind Beach to Cloud Gate. Grow cacao, bring six springs back to life and change a child’s future." />
+    <meta name="twitter:image" content="./og.jpg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 100%; height: 100%; overflow: hidden; background: #0a0a08;
+        /* Mobile browser chrome, in four lines. `overscroll-behavior` kills
+           pull-to-refresh, which otherwise reloads the game whenever a thumb
+           drags downward; the other three stop a long press from selecting
+           text, flashing a grey tap highlight, or opening a callout menu over
+           the game. */
+        overscroll-behavior: none;
+        -webkit-user-select: none; user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+      }
+      /* The canvas is sized by CSS and read back by Engine.resize(); never set
+         width/height attributes on it directly or DPR handling breaks.
+         `100dvh` before `100vh` matters on phones: `100vh` on iOS Safari means
+         the viewport WITHOUT the URL bar, so the bottom of the game sits under
+         browser chrome until the user scrolls — which they cannot, because the
+         page does not scroll. `dvh` tracks the visible height. */
+      html.sn-paper, html.sn-paper body { background: #f6f0dc; }
+      #game { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+      /* Safe-area padding keeps the sheet and cards clear of the notch and the
+         iOS home indicator. It needs `viewport-fit=cover` above to be non-zero. */
+      #ui {
+        position: fixed; inset: 0; pointer-events: none;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      }
+      #loading-screen {position:fixed;inset:0;display:grid;place-items:center;place-content:center;gap:15px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 18%,#17534c,#093532 55%,#08292c);color:#fff1c7;font:italic 30px Georgia,serif}
+      #loading-screen p {font:500 15px/1.4 system-ui;max-width:26ch;color:#b5efe0}
+      #loading-screen button {min-height:46px;padding:10px 25px;border-radius:24px;border:0;background:#ffd46d;color:#073a3a;box-shadow:0 4px #d78135;font:bold 17px system-ui;cursor:pointer}
+      #loading-screen [hidden]{display:none}
+      @media(prefers-reduced-motion:no-preference){#loading-screen svg{animation:float-boat 2s ease-in-out infinite alternate}}
+      @keyframes float-boat{from{transform:translateY(4px) rotate(-4deg)}to{transform:translateY(-4px) rotate(4deg)}}
+    </style>
+    <script>
+      /* A crossing the player started (a close-up, or back on foot) shows the game's paper from the first paint, not black. */
+      try { if (/[?&]level=/.test(location.search) || (localStorage.getItem('sn:frontier') && sessionStorage.getItem('sn:where') !== 'freeplay')) document.documentElement.classList.add('sn-paper'); } catch (e) { /* storage refused: black, as before */ }
+    </script>
+    <script type="module" crossorigin src="./assets/index-6lgLrsdn.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/where-left-BdeTjxNi.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-dCEF9rLC.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <div id="loading-screen">
+      <svg width="116" height="84" viewBox="0 0 116 84" aria-hidden="true">
+        <path d="M12 74q12 6 28 0t32 0t32 0" fill="none" stroke="#70dbc7" stroke-width="4" stroke-linecap="round"/>
+        <path d="M12 47l34 19h34l25-19-48 11z" fill="#ee7342"/>
+        <path d="M12 47l67 19H42zM60 14v37l34-8z" fill="#ffd467"/>
+        <path d="M55 6L21 44l34 8z" fill="#fff0cb"/>
+        <path d="M60 5v12l24-6z" fill="#ff8172"/>
+      </svg>
+      Second Nature
+      <p role="status">Loading the island…</p>
+      <button hidden type="button">Try again</button>
+    </div>
+    <script>
+      // Keep this independent of the module graph so a missing entry bundle
+      // cannot strand a player. Never restart a slow connection automatically.
+      (() => {
+        const cover = document.getElementById('loading-screen');
+        const retry = cover.querySelector('button');
+        const hint = cover.querySelector('p');
+        function offer(failed) {
+          if (!retry.isConnected || !retry.hidden) return;
+          hint.textContent = failed ? 'The game could not load. Check your connection and try again.' : 'Still loading. You can wait or try again.';
+          retry.hidden = false;
+        }
+        retry.onclick = () => {
+          if (location.protocol === 'file:') return location.reload();
+          const url = new URL(location.href);
+          url.searchParams.set('snRetry', Date.now());
+          location.replace(url.href);
+        };
+        addEventListener('error', e => {
+          if (e.target instanceof HTMLScriptElement && e.target.type === 'module') offer(true);
+        }, true);
+        addEventListener('vite:preloadError', () => offer(true));
+        setTimeout(() => offer(false), 7000);
+        try {
+          const url = new URL(location.href);
+          if (url.searchParams.has('snRetry')) {
+            url.searchParams.delete('snRetry');
+            history.replaceState(history.state, '', url.href);
+          }
+        } catch {}
+      })();
+    </script>
+  </body>
+</html>
